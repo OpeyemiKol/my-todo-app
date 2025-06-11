@@ -62,3 +62,4 @@ Implement a persistent local storage (e.g., using Dexie with IndexedDB)
 Add user authentication and private todo lists
 Integrate a real backend (e.g., Firebase or Node.js/Express API)
 Improve accessibility and keyboard navigation
+# todo-app
