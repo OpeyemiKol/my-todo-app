@@ -6,10 +6,10 @@ import NotFound from "./pages/NotFound";
 
 function App() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#f8fafc] via-[#e2e8f0] to-[#f1f5f9] py-10 px-4">
-      <div className="max-w-4xl mx-auto bg-white shadow-xl rounded-2xl border border-gray-200 p-6">
+    <div className="min-h-screen bg-[#e0ebf0] text-[#1e293b]">
+      <div className="max-w-4xl mx-auto px-4 py-6">
         <Routes>
-          <Route path="/" element={<Navigate to="/todos" />} />
+          <Route path="/" element={<Navigate to="/todos" replace />} />
           <Route path="/todos" element={<Homepage />} />
           <Route path="/todos/:id" element={<TodoDetail />} />
           <Route path="/test-error" element={<TestError />} />

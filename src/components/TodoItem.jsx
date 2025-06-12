@@ -70,11 +70,11 @@ const TodoItem = ({ todo, onDelete }) => {
           </div>
         </div>
       ) : (
-        <div className="flex justify-between items-center">
+        <div className="flex flex-col">
           <Link
             to={todo.__temp ? "#" : `/todos/${todo.id}`}
             onClick={(e) => todo.__temp && e.preventDefault()}
-            className="flex flex-col flex-1 mr-4 text-gray-800"
+            className="flex flex-col text-gray-800"
           >
             <span className="hover:underline text-base font-medium">
               {todo.todo}
@@ -91,7 +91,7 @@ const TodoItem = ({ todo, onDelete }) => {
             </span>
           </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex justify-between items-center gap-3 mt-3">
             <button
               onClick={() => setIsEditing(true)}
               className="text-sm px-3 py-1.5 bg-blue-500 text-white rounded hover:bg-blue-600 transition"
