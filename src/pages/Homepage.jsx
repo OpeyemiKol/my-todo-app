@@ -7,7 +7,7 @@ import TodoHeader from "../components/TodoHeader";
 import TodoFilters from "../components/TodoFilters";
 import TodoList from "../components/TodoList";
 
-function Homepage() {
+function Homepage({ onGoBack }) {
   const queryClient = useQueryClient();
   const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -76,6 +76,7 @@ function Homepage() {
         </div>
       </div>
     );
+
   if (isError)
     return (
       <div className="text-center p-40 text-red-600 text-xl">
@@ -84,8 +85,19 @@ function Homepage() {
     );
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6">
+    <div className="max-w-3xl mx-auto px-4 py-6 relative">
+      {/* Go Back Button */}
+      <div className="absolute -top-2 left-4">
+        <button
+          onClick={onGoBack}
+          className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-4 py-2 rounded-md shadow-sm border border-gray-300 transition"
+        >
+          ← Go Back
+        </button>
+      </div>
+
       <TodoHeader />
+
       <div className="flex justify-center mt-4 mb-8">
         <button
           onClick={() => setIsModalOpen(true)}
@@ -107,9 +119,11 @@ function Homepage() {
           setCurrentPage(1);
         }}
       />
+
       <div className="bg-white mt-6 p-6 rounded-2xl shadow-lg border border-gray-200">
         <TodoList todos={currentTodos} onDelete={deleteMutate} />
       </div>
+
       <div className="mt-8 flex justify-center">
         <Pagination
           currentPage={currentPage}

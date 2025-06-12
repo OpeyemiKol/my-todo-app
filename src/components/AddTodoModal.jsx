@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createTodo } from "../api/todos";
 import { useState } from "react";
-import { nanoid } from "nanoid";
 
 const AddTodoModal = ({ isOpen, onClose }) => {
   const [todoText, setTodoText] = useState("");
@@ -14,36 +13,34 @@ const AddTodoModal = ({ isOpen, onClose }) => {
     // Optimistically update UI
     onMutate: async (newTodo) => {
       await queryClient.cancelQueries(["todos"]);
-
       const previousTodos = queryClient.getQueryData(["todos"]) || [];
 
-      const optimisticTodo = {
-        ...newTodo,
-        id: nanoid(), // temporary unique ID
-        __temp: true,
-      };
-
-      queryClient.setQueryData(["todos"], (old) => [
-        optimisticTodo,
-        ...(old || []),
+      queryClient.setQueryData(["todos"], (old = []) => [
+        {
+          ...newTodo,
+          id: Date.now(), // temporary ID until success
+          isOptimistic: true,
+        },
+        ...old,
       ]);
 
       return { previousTodos };
     },
 
-    // Replace temp todo with real server data
+    // Replace optimistic todo with real data
     onSuccess: (response) => {
-      const newTodo = {
-        id: response.id,
-        todo: response.todo,
-        completed: response.completed,
-        userId: response.userId,
-      };
-
       queryClient.setQueryData(["todos"], (oldTodos = []) => {
-        // Remove the temp one
-        const filtered = oldTodos.filter((t) => !t.__temp);
-        return [newTodo, ...filtered];
+        // Remove the optimistic one and insert the real one
+        const filtered = oldTodos.filter((t) => !t.isOptimistic);
+        return [
+          {
+            id: response.id,
+            todo: response.todo,
+            completed: response.completed,
+            userId: response.userId,
+          },
+          ...filtered,
+        ];
       });
 
       setTodoText("");
@@ -51,8 +48,7 @@ const AddTodoModal = ({ isOpen, onClose }) => {
       onClose();
     },
 
-    // Rollback on error
-    onError: (err, newTodo, context) => {
+    onError: (_err, _newTodo, context) => {
       queryClient.setQueryData(["todos"], context.previousTodos);
     },
   });
@@ -84,8 +80,6 @@ const AddTodoModal = ({ isOpen, onClose }) => {
             </label>
             <input
               type="text"
-              name="text"
-              id="text"
               value={todoText}
               onChange={(e) => setTodoText(e.target.value)}
               placeholder="Enter todo"
@@ -120,7 +114,6 @@ const AddTodoModal = ({ isOpen, onClose }) => {
             >
               Cancel
             </button>
-
             <button
               type="submit"
               disabled={isPending}
