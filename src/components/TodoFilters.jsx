@@ -13,14 +13,14 @@ const TodoFilters = ({
         placeholder="Search todos..."
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        className="flex-1 px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="flex-1 px-3 py-1.5 rounded-md bg-gray-50 border border-gray-300 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 transition"
       />
       <select
         value={statusFilter}
         name="filter"
         id="filter"
         onChange={(e) => setStatusFilter(e.target.value)}
-        className="px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="px-3 py-1.5 rounded-md bg-gray-50 border border-gray-300 shadow-sm focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400 transition"
       >
         <option value="all">All</option>
         <option value="completed">Completed</option>

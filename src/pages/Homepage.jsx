@@ -67,8 +67,13 @@ function Homepage() {
 
   if (isLoading)
     return (
-      <div className="text-center p-40 text-blue-800 text-2xl">
-        Loading todos...
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-lg shadow-md px-6 py-4 text-center">
+          <div className="w-6 h-6 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+          <p className="text-blue-800 text-base font-medium">
+            Loading todos...
+          </p>
+        </div>
       </div>
     );
   if (isError)
