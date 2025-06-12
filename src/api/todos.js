@@ -35,7 +35,7 @@ export const deleteTodo = async (id) => {
   return res.json();
 };
 
-// ✅ Update a todo by ID
+// Update a todo by ID
 export const updateTodo = async (id, updatedData) => {
   const res = await fetch(`${todoUrl}/${id}`, {
     method: "PUT",

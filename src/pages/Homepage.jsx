@@ -81,8 +81,6 @@ function Homepage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6">
       <TodoHeader />
-
-      {/* ✅ Add Todo Button - Positioned nicely under header */}
       <div className="flex justify-center mt-4 mb-8">
         <button
           onClick={() => setIsModalOpen(true)}
@@ -104,13 +102,9 @@ function Homepage() {
           setCurrentPage(1);
         }}
       />
-
-      {/* ✅ Professional Container for Todo List */}
       <div className="bg-white mt-6 p-6 rounded-2xl shadow-lg border border-gray-200">
         <TodoList todos={currentTodos} onDelete={deleteMutate} />
       </div>
-
-      {/* ✅ Keep pagination outside the container */}
       <div className="mt-8 flex justify-center">
         <Pagination
           currentPage={currentPage}
