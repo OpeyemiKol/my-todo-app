@@ -87,26 +87,41 @@ function Homepage({ onGoBack }) {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 relative">
       {/* Go Back Button */}
-      <div className="absolute -top-2 left-4">
+      <div className="mb-6">
         <button
           onClick={onGoBack}
-          className="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium px-4 py-2 rounded-md shadow-sm border border-gray-300 transition"
+          className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-700 to-purple-700 hover:from-purple-700 hover:to-blue-700 text-white px-5 py-2.5 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105 text-sm sm:text-base"
         >
-          ← Go Back
+          <svg
+            className="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+          Go Back
         </button>
       </div>
 
       <TodoHeader />
 
+      {/* Add Todo Button */}
       <div className="flex justify-center mt-4 mb-8">
         <button
           onClick={() => setIsModalOpen(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-md shadow-md transition font-semibold"
+          className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-md shadow-md transition font-semibold"
         >
-          Add Todo
+          ➕ Add Todo
         </button>
       </div>
 
+      {/* Filters */}
       <TodoFilters
         searchQuery={searchQuery}
         setSearchQuery={(value) => {
@@ -120,10 +135,12 @@ function Homepage({ onGoBack }) {
         }}
       />
 
+      {/* Todo List */}
       <div className="bg-white mt-6 p-6 rounded-2xl shadow-lg border border-gray-200">
         <TodoList todos={currentTodos} onDelete={deleteMutate} />
       </div>
 
+      {/* Pagination */}
       <div className="mt-8 flex justify-center">
         <Pagination
           currentPage={currentPage}
@@ -132,6 +149,7 @@ function Homepage({ onGoBack }) {
         />
       </div>
 
+      {/* Modal */}
       <AddTodoModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
