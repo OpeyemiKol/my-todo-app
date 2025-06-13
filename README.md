@@ -23,9 +23,9 @@ Other Tools: Dexie, nanoid, React Error Boundary
 
 ### Clone the repository:
 
-git clone https://github.com/your-username/your-todo-repo.git
+git clone https://github.com/OpeyemiKol/my-todo-app.git
 
-cd your-todo-repo
+cd my-todo-app
 
 ### Install dependencies:
 
