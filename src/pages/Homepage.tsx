@@ -1,18 +1,26 @@
+import { useState, type FC } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchTodos, deleteTodo } from "../api/todos";
-import { useState } from "react";
+import type { Todo } from "../types/todo";
+
 import Pagination from "../components/Pagination";
 import AddTodoModal from "../components/AddTodoModal";
 import TodoHeader from "../components/TodoHeader";
 import TodoFilters from "../components/TodoFilters";
 import TodoList from "../components/TodoList";
 
-function Homepage({ onGoBack }) {
+interface HomepageProps {
+  onGoBack: () => void;
+}
+
+const Homepage: FC<HomepageProps> = ({ onGoBack }) => {
   const queryClient = useQueryClient();
-  const [currentPage, setCurrentPage] = useState(1);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "completed" | "pending"
+  >("all");
 
   const itemsPerPage = 10;
 
@@ -21,30 +29,23 @@ function Homepage({ onGoBack }) {
     isLoading,
     isError,
     error,
-  } = useQuery({
+  } = useQuery<Todo[], Error>({
     queryKey: ["todos"],
     queryFn: fetchTodos,
   });
 
-  const { mutate: deleteMutate } = useMutation({
-    mutationFn: async (id) => {
-      const todo = queryClient
-        .getQueryData(["todos"])
-        ?.find((t) => t.id === id);
-      if (todo?.__temp) return null;
-      return deleteTodo(id);
+  const { mutate: deleteMutate } = useMutation<
+    { isDeleted: boolean },
+    Error,
+    string | number
+  >({
+    mutationFn: async (id) => deleteTodo(id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["todos"] });
     },
-    onMutate: async (id) => {
-      await queryClient.cancelQueries(["todos"]);
-      const previousTodos = queryClient.getQueryData(["todos"]);
-      queryClient.setQueryData(["todos"], (old) =>
-        old.filter((todo) => todo.id !== id)
-      );
-      return { previousTodos };
-    },
-    onError: (_err, _id, context) => {
-      queryClient.setQueryData(["todos"], context.previousTodos);
-      alert("Failed to delete todo. Rolled back.");
+    onError: (error) => {
+      alert("Failed to delete todo.");
+      console.error("Delete error:", error);
     },
   });
 
@@ -80,17 +81,16 @@ function Homepage({ onGoBack }) {
   if (isError)
     return (
       <div className="text-center p-40 text-red-600 text-xl">
-        Error: {error.message}
+        Error: {error?.message}
       </div>
     );
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 relative">
-      {/* Go Back Button */}
       <div className="mb-6">
         <button
           onClick={onGoBack}
-          className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-700 to-purple-700 hover:from-purple-700 hover:to-blue-700 text-white px-5 py-2.5 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105 text-sm sm:text-base"
+          className="inline-flex cursor-pointer items-center gap-2 bg-gradient-to-r from-blue-700 to-purple-700 hover:from-purple-700 hover:to-blue-700 text-white px-5 py-2.5 rounded-full shadow-lg transition duration-300 ease-in-out transform hover:scale-105 text-sm sm:text-base"
         >
           <svg
             className="w-5 h-5"
@@ -111,36 +111,32 @@ function Homepage({ onGoBack }) {
 
       <TodoHeader />
 
-      {/* Add Todo Button */}
       <div className="flex justify-center mt-4 mb-8">
         <button
           onClick={() => setIsModalOpen(true)}
-          className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-md shadow-md transition font-semibold"
+          className="bg-green-600 hover:bg-green-700 cursor-pointer text-white px-6 py-3 rounded-md shadow-md transition font-semibold"
         >
           ➕ Add Todo
         </button>
       </div>
 
-      {/* Filters */}
       <TodoFilters
         searchQuery={searchQuery}
-        setSearchQuery={(value) => {
+        setSearchQuery={(value: string) => {
           setSearchQuery(value);
           setCurrentPage(1);
         }}
         statusFilter={statusFilter}
-        setStatusFilter={(value) => {
+        setStatusFilter={(value: "all" | "completed" | "pending") => {
           setStatusFilter(value);
           setCurrentPage(1);
         }}
       />
 
-      {/* Todo List */}
       <div className="bg-white mt-6 p-6 rounded-2xl shadow-lg border border-gray-200">
         <TodoList todos={currentTodos} onDelete={deleteMutate} />
       </div>
 
-      {/* Pagination */}
       <div className="mt-8 flex justify-center">
         <Pagination
           currentPage={currentPage}
@@ -149,13 +145,12 @@ function Homepage({ onGoBack }) {
         />
       </div>
 
-      {/* Modal */}
       <AddTodoModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       />
     </div>
   );
-}
+};
 
 export default Homepage;

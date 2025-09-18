@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FC } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Homepage from "./pages/Homepage";
 import TodoDetail from "./pages/TodoDetail";
@@ -6,8 +6,8 @@ import TestError from "./pages/TestError";
 import NotFound from "./pages/NotFound";
 import LandingPage from "./pages/LandingPage";
 
-function App() {
-  const [hasEntered, setHasEntered] = useState(false);
+const App: FC = () => {
+  const [hasEntered, setHasEntered] = useState<boolean>(false); // ✅ Correct tuple destructuring
 
   if (!hasEntered) {
     return <LandingPage onContinue={() => setHasEntered(true)} />;
@@ -31,6 +31,6 @@ function App() {
       </div>
     </div>
   );
-}
+};
 
 export default App;
