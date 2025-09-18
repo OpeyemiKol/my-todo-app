@@ -1,4 +1,10 @@
-const AddTodoButton = ({ onAdd }) => {
+import React from "react";
+
+interface AddTodoButtonProps {
+  onAdd: () => void;
+}
+
+const AddTodoButton: React.FC<AddTodoButtonProps> = ({ onAdd }) => {
   return (
     <div className="text-center mb-8">
       <button

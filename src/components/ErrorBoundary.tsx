@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import { ErrorBoundary as ReactErrorBoundary } from "react-error-boundary";
+import type { FallbackProps } from "react-error-boundary";
 
-function ErrorFallback({ error, resetErrorBoundary }) {
+function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   return (
     <div className="text-center p-10 text-red-600">
       <h2 className="text-2xl font-bold">Something went wrong</h2>
@@ -15,7 +17,11 @@ function ErrorFallback({ error, resetErrorBoundary }) {
   );
 }
 
-const ErrorBoundary = ({ children }) => {
+interface ErrorBoundaryProps {
+  children: ReactNode;
+}
+
+const ErrorBoundary = ({ children }: ErrorBoundaryProps) => {
   return (
     <ReactErrorBoundary
       FallbackComponent={ErrorFallback}

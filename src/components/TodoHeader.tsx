@@ -1,4 +1,6 @@
-const TodoHeader = () => {
+import type { FC } from "react";
+
+const TodoHeader: FC = () => {
   return (
     <div className="mb-8 text-center">
       <div className="flex justify-center items-center gap-4">

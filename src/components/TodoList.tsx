@@ -1,6 +1,13 @@
+import type { FC } from "react";
+import type { Todo } from "../types/todo";
 import TodoItem from "./TodoItem";
 
-const TodoList = ({ todos, onDelete }) => {
+interface TodoListProps {
+  todos: Todo[];
+  onDelete: (id: number | string) => void;
+}
+
+const TodoList: FC<TodoListProps> = ({ todos, onDelete }) => {
   return (
     <ul className="mt-6 space-y-4">
       {todos.map((todo) => (

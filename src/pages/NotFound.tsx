@@ -1,6 +1,7 @@
+import { type FC } from "react";
 import { Link } from "react-router-dom";
 
-function NotFound() {
+const NotFound: FC = () => {
   return (
     <div className="text-center p-20 text-gray-600">
       <h1 className="text-4xl font-bold mb-4">404 - Page Not Found</h1>
@@ -13,6 +14,6 @@ function NotFound() {
       </Link>
     </div>
   );
-}
+};
 
 export default NotFound;

@@ -2,8 +2,14 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateTodo } from "../api/todos";
+import type { Todo } from "../types/todo";
 
-const TodoItem = ({ todo, onDelete }) => {
+interface TodoItemProps {
+  todo: Todo;
+  onDelete: (id: number | string) => void;
+}
+
+const TodoItem = ({ todo, onDelete }: TodoItemProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [text, setText] = useState(todo.todo);
   const [completed, setCompleted] = useState(todo.completed);
@@ -11,16 +17,24 @@ const TodoItem = ({ todo, onDelete }) => {
   const queryClient = useQueryClient();
 
   const updateMutation = useMutation({
-    mutationFn: (updatedData) => updateTodo(todo.id, updatedData),
+    mutationFn: (updatedData: Partial<Todo>) =>
+      updateTodo(todo.id, updatedData),
     onSuccess: (data) => {
-      queryClient.setQueryData(["todos"], (oldTodos) =>
-        oldTodos.map((t) => (t.id === data.id ? data : t))
+      queryClient.setQueryData<Todo[]>(["todos"], (oldTodos) =>
+        oldTodos ? oldTodos.map((t) => (t.id === data.id ? data : t)) : []
       );
       setIsEditing(false);
     },
   });
 
   const handleSave = () => {
+    if ((todo as any).__temp || (todo as any).isOptimistic) {
+      alert(
+        "You cannot update a temporary todo until it is saved to the server."
+      );
+      return;
+    }
+
     updateMutation.mutate({ todo: text, completed });
   };
 
@@ -56,14 +70,14 @@ const TodoItem = ({ todo, onDelete }) => {
             <button
               onClick={handleSave}
               className="px-3 py-1.5 bg-green-600 text-white rounded hover:bg-green-700 transition"
-              disabled={updateMutation.isLoading}
+              disabled={updateMutation.isPending}
             >
-              {updateMutation.isLoading ? "Saving..." : "Save"}
+              {updateMutation.isPending ? "Saving..." : "Save"}
             </button>
             <button
               onClick={() => setIsEditing(false)}
               className="px-3 py-1.5 bg-gray-300 rounded hover:bg-gray-400 transition"
-              disabled={updateMutation.isLoading}
+              disabled={updateMutation.isPending}
             >
               Cancel
             </button>
@@ -72,8 +86,15 @@ const TodoItem = ({ todo, onDelete }) => {
       ) : (
         <div className="flex flex-col">
           <Link
-            to={todo.__temp ? "#" : `/todos/${todo.id}`}
-            onClick={(e) => todo.__temp && e.preventDefault()}
+            to={
+              (todo as any).__temp || (todo as any).isOptimistic
+                ? "#"
+                : `/todos/${todo.id}`
+            }
+            onClick={(e) =>
+              ((todo as any).__temp || (todo as any).isOptimistic) &&
+              e.preventDefault()
+            }
             className="flex flex-col text-gray-800"
           >
             <span className="hover:underline text-base font-medium">

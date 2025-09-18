@@ -1,46 +1,50 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { Todo } from "../api/todos";
 import { createTodo } from "../api/todos";
 import { useState } from "react";
 
-const AddTodoModal = ({ isOpen, onClose }) => {
+interface AddTodoModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+type NewTodo = Omit<Todo, "id">;
+
+const AddTodoModal: React.FC<AddTodoModalProps> = ({ isOpen, onClose }) => {
   const [todoText, setTodoText] = useState("");
-  const [status, setStatus] = useState("pending");
+  const [status, setStatus] = useState<"pending" | "completed">("pending");
   const queryClient = useQueryClient();
 
-  const { mutate, isPending, isError, error } = useMutation({
+  const { mutate, isPending, isError, error } = useMutation<
+    Todo, // return type
+    Error, // error type
+    NewTodo, // variables (new todo)
+    { previousTodos: Todo[] } // context type (from onMutate)
+  >({
     mutationFn: createTodo,
 
-    // Optimistically update UI
     onMutate: async (newTodo) => {
-      await queryClient.cancelQueries(["todos"]);
-      const previousTodos = queryClient.getQueryData(["todos"]) || [];
+      await queryClient.cancelQueries({ queryKey: ["todos"] });
+      const previousTodos = queryClient.getQueryData<Todo[]>(["todos"]) || [];
 
-      queryClient.setQueryData(["todos"], (old = []) => [
-        {
-          ...newTodo,
-          id: Date.now(), // temporary ID until success
-          isOptimistic: true,
-        },
-        ...old,
-      ]);
+      const optimisticTodo: Todo = {
+        ...newTodo,
+        id: Date.now(),
+        __temp: true,
+      };
+
+      queryClient.setQueryData<Todo[]>(
+        ["todos"],
+        [optimisticTodo, ...previousTodos]
+      );
 
       return { previousTodos };
     },
 
-    // Replace optimistic todo with real data
     onSuccess: (response) => {
-      queryClient.setQueryData(["todos"], (oldTodos = []) => {
-        // Remove the optimistic one and insert the real one
-        const filtered = oldTodos.filter((t) => !t.isOptimistic);
-        return [
-          {
-            id: response.id,
-            todo: response.todo,
-            completed: response.completed,
-            userId: response.userId,
-          },
-          ...filtered,
-        ];
+      queryClient.setQueryData<Todo[]>(["todos"], (oldTodos = []) => {
+        const withoutOptimistic = oldTodos.filter((t) => !t.__temp);
+        return [response, ...withoutOptimistic];
       });
 
       setTodoText("");
@@ -49,11 +53,13 @@ const AddTodoModal = ({ isOpen, onClose }) => {
     },
 
     onError: (_err, _newTodo, context) => {
-      queryClient.setQueryData(["todos"], context.previousTodos);
+      if (context?.previousTodos) {
+        queryClient.setQueryData(["todos"], context.previousTodos);
+      }
     },
   });
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!todoText.trim()) return;
 
@@ -81,7 +87,9 @@ const AddTodoModal = ({ isOpen, onClose }) => {
             <input
               type="text"
               value={todoText}
-              onChange={(e) => setTodoText(e.target.value)}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                setTodoText(e.target.value)
+              }
               placeholder="Enter todo"
               className="w-full px-3 py-2 border rounded focus:outline-none focus:ring focus:ring-purple-300"
               autoFocus
@@ -94,7 +102,9 @@ const AddTodoModal = ({ isOpen, onClose }) => {
             </label>
             <select
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+                setStatus(e.target.value as "pending" | "completed")
+              }
               className="w-full px-3 py-2 border rounded focus:outline-none focus:ring focus:ring-purple-300"
             >
               <option value="pending">Pending</option>

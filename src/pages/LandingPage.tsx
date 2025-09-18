@@ -1,6 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, type FC } from "react";
 
-const LandingPage = ({ onContinue }) => {
+interface LandingPageProps {
+  onContinue: () => void;
+}
+
+const LandingPage: FC<LandingPageProps> = ({ onContinue }) => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -42,7 +46,7 @@ const LandingPage = ({ onContinue }) => {
         {/* CTA Button */}
         <button
           onClick={onContinue}
-          className="bg-yellow-400 hover:bg-yellow-500 text-blue-900 font-semibold px-8 py-3 rounded-full text-lg shadow-xl transition-all duration-300 hover:scale-105 animate-bounceSlow"
+          className="bg-yellow-400 cursor-pointer hover:bg-yellow-500 text-blue-900 font-semibold px-8 py-3 rounded-full text-lg shadow-xl transition-all duration-300 hover:scale-105 animate-bounceSlow"
         >
           Enter App 🚀
         </button>
